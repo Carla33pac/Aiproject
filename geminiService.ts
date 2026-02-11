@@ -2,7 +2,56 @@
 import { GoogleGenAI, Type, Chat } from "@google/genai";
 import { ExampleSentence, VocabWord, FillInTheBlankQuestion, GrammarDrill } from '../types';
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY as string });
+const apiKey = process.env.GEMINI_API_KEY ?? process.env.API_KEY;
+
+if (!apiKey) {
+    throw new Error('Missing GEMINI_API_KEY (or legacy API_KEY) environment variable.');
+}
+
+const ai = new GoogleGenAI({ apiKey });
+
+const parseJsonResponse = <T>(raw: string, validator: (value: unknown) => value is T): T => {
+    const parsed = JSON.parse(raw) as unknown;
+
+    if (!validator(parsed)) {
+        throw new Error('Invalid JSON shape returned by Gemini.');
+    }
+
+    return parsed;
+};
+
+const isExampleSentence = (value: unknown): value is ExampleSentence => {
+    if (!value || typeof value !== 'object') {
+        return false;
+    }
+
+    const record = value as Record<string, unknown>;
+    return typeof record.english === 'string' && typeof record.spanish === 'string';
+};
+
+const isFillInTheBlankPayload = (value: unknown): value is Omit<FillInTheBlankQuestion, 'type' | 'questionWord'> => {
+    if (!value || typeof value !== 'object') {
+        return false;
+    }
+
+    const record = value as Record<string, unknown>;
+    return typeof record.englishSentence === 'string'
+        && typeof record.spanishSentence === 'string'
+        && typeof record.correctAnswer === 'string';
+};
+
+const isGrammarDrill = (value: unknown): value is GrammarDrill => {
+    if (!value || typeof value !== 'object') {
+        return false;
+    }
+
+    const record = value as Record<string, unknown>;
+    return typeof record.type === 'string'
+        && typeof record.instruction === 'string'
+        && typeof record.question === 'string'
+        && typeof record.correctAnswer === 'string'
+        && typeof record.explanation === 'string';
+};
 
 export const createTeacherChat = (context: string): Chat => {
     const systemInstruction = `You are Profe Alex, a friendly, patient, and encouraging AI English teacher. Your students are young, Spanish-speaking A2-level learners using the "Open Day 3" study guide.
@@ -55,7 +104,7 @@ export const generateExampleSentence = async (word: string): Promise<ExampleSent
         });
 
         const jsonText = response.text.trim();
-        const data = JSON.parse(jsonText) as ExampleSentence;
+        const data = parseJsonResponse(jsonText, isExampleSentence);
         return data;
 
     } catch (error) {
@@ -123,7 +172,7 @@ Instructions:
         });
         
         const jsonText = response.text.trim();
-        const data = JSON.parse(jsonText);
+        const data = parseJsonResponse(jsonText, isFillInTheBlankPayload);
         return {
             ...data,
             correctAnswer: word.en // Ensure the correct answer is the exact vocab word
@@ -194,7 +243,7 @@ Provide the response in JSON format.
         });
 
         const jsonText = response.text.trim();
-        const data = JSON.parse(jsonText);
+        const data = parseJsonResponse(jsonText, isGrammarDrill);
         
         // Basic validation
         if (data.type === 'multiple-choice' && (!data.options || data.options.length === 0)) {

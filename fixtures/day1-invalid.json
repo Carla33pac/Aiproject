@@ -1,0 +1,72 @@
+{
+  "day": "2026-02-01",
+  "baseId": "base_caba",
+  "drivers": [
+    {
+      "id": "d1",
+      "unitId": "u1",
+      "locationInitial": "base_caba",
+      "availability": [{ "start": "2026-02-01T06:00:00-03:00", "end": "2026-02-01T23:00:00-03:00" }]
+    },
+    {
+      "id": "d2",
+      "unitId": "u2",
+      "locationInitial": "base_caba",
+      "availability": [{ "start": "2026-02-01T06:00:00-03:00", "end": "2026-02-01T23:00:00-03:00" }]
+    }
+  ],
+  "units": [
+    { "id": "u1", "baseId": "base_caba" },
+    { "id": "u2", "baseId": "base_caba" }
+  ],
+  "routes": [
+    {
+      "id": "r1",
+      "start": "2026-02-01T08:00:00-03:00",
+      "end": "2026-02-01T10:00:00-03:00",
+      "origin": "base_caba",
+      "destination": "region_x_hub",
+      "region": "X",
+      "nextRouteId": "r2"
+    },
+    {
+      "id": "r2",
+      "start": "2026-02-01T10:30:00-03:00",
+      "end": "2026-02-01T14:00:00-03:00",
+      "origin": "region_x_hub",
+      "destination": "base_caba",
+      "region": "X"
+    },
+    {
+      "id": "r3",
+      "start": "2026-02-01T09:00:00-03:00",
+      "end": "2026-02-01T11:30:00-03:00",
+      "origin": "base_caba",
+      "destination": "region_y_hub",
+      "region": "Y"
+    }
+  ],
+  "pernocteRules": [{ "region": "X", "requiredNightLocation": "region_x_hub" }],
+  "assignments": [
+    {
+      "driverId": "d1",
+      "unitId": "u1",
+      "routeId": "r1",
+      "start": "2026-02-01T08:00:00-03:00",
+      "end": "2026-02-01T10:00:00-03:00",
+      "origin": "base_caba",
+      "destination": "region_x_hub",
+      "region": "X"
+    },
+    {
+      "driverId": "d1",
+      "unitId": "u2",
+      "routeId": "r2",
+      "start": "2026-02-01T10:30:00-03:00",
+      "end": "2026-02-01T14:00:00-03:00",
+      "origin": "region_y_hub",
+      "destination": "base_caba",
+      "region": "X"
+    }
+  ]
+}
